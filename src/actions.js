@@ -11,6 +11,11 @@ export function countOpenActions(actions) {
   return actions.filter((action) => action.status === 'active').length;
 }
 
+export function countCompletedActions(actions) {
+  if (!Array.isArray(actions)) return 0;
+  return actions.filter((action) => action.status === 'done').length;
+}
+
 export function sortActionsNewestFirst(actions) {
   return [...actions].sort((a, b) => {
     const aTime = Date.parse(a.createdAt) || 0;
