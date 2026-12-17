@@ -6,6 +6,7 @@ import { clarifyToNextAction } from '../src/clarify.js';
 import { clarifyToProject } from '../src/projects.js';
 import {
   completeAction,
+  countCompletedActions,
   countOpenActions,
   filterActionsByContext,
   resolveProjectName,
@@ -20,6 +21,39 @@ test('countOpenActions counts only active actions', () => {
   ];
 
   assert.equal(countOpenActions(actions), 2);
+});
+
+test('countCompletedActions returns 0 for invalid and empty input', () => {
+  assert.equal(countCompletedActions(undefined), 0);
+  assert.equal(countCompletedActions(null), 0);
+  assert.equal(countCompletedActions('not an array'), 0);
+  assert.equal(countCompletedActions({ status: 'done' }), 0);
+  assert.equal(countCompletedActions([]), 0);
+});
+
+test('countCompletedActions counts only actions with status done', () => {
+  const actions = [
+    { id: 'one', status: 'active' },
+    { id: 'two', status: 'done' },
+    { id: 'three', status: 'active' },
+    { id: 'four', status: 'done' },
+    { id: 'five', status: 'DONE' },
+    { id: 'six' },
+  ];
+
+  assert.equal(countCompletedActions(actions), 2);
+  assert.equal(countCompletedActions([{ id: 'one', status: 'active' }]), 0);
+});
+
+test('countCompletedActions does not mutate the input array', () => {
+  const actions = [
+    { id: 'one', status: 'active' },
+    { id: 'two', status: 'done' },
+  ];
+  const snapshot = structuredClone(actions);
+
+  assert.equal(countCompletedActions(actions), 1);
+  assert.deepEqual(actions, snapshot);
 });
 
 test('sortActionsNewestFirst orders active actions by createdAt descending', () => {
